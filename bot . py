@@ -1,0 +1,49 @@
+from flask import Flask, request
+from twilio.twiml.messaging_response import MessagingResponse
+
+app = Flask(__name__)
+
+@app.route("/webhook", methods=["POST"])
+def webhook():
+    incoming_msg = request.values.get("Body", "").lower()
+    resp = MessagingResponse()
+    msg = resp.message()
+
+    if "hi" in incoming_msg or "menu" in incoming_msg:
+        msg.body(
+            "🇨🇦 Canada Migration Guide Bot\n\n"
+            "Reply with:\n"
+            "1 - Immigration Pathways\n"
+            "2 - Study & Work\n"
+            "3 - Buy PDF Guide"
+        )
+
+    elif incoming_msg == "1":
+        msg.body(
+            "🛂 Immigration Pathways:\n\n"
+            "Express Entry:\nhttps://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry.html\n\n"
+            "Provincial Nominee Program (PNP):\nhttps://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/provincial-nominees.html\n\n"
+            "Family Sponsorship:\nhttps://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/family-sponsorship.html"
+        )
+
+    elif incoming_msg == "2":
+        msg.body(
+            "🎓 Study & Work:\n\n"
+            "Study Permit:\nhttps://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada.html\n\n"
+            "Work Permit:\nhttps://www.canada.ca/en/immigration-refugees-citizenship/services/work-canada.html"
+        )
+
+    elif incoming_msg == "3":
+        msg.body(
+            "📄 Buy the Complete 2026 Canada Migration Guide:\n\n"
+            "Pay here:\nhttps://paypal.me/YOURPAYMENTLINK\n\n"
+            "After payment, you will receive your PDF."
+        )
+
+    else:
+        msg.body("Type 'Hi' to see the menu.")
+
+    return str(resp)
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=10000)
